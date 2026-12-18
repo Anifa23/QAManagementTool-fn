@@ -1,0 +1,9 @@
+.next/
+out/
+build/
+node_modules/
+pnpm-lock.yaml
+next-env.d.ts
+*.log
+test-results/
+playwright-report/

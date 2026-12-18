@@ -1,0 +1,146 @@
+/*
+ * The GR OS brand layer, from GR_OS_Brand_Kit/branding.md §13.1.
+ * Change a brand value there first, then here. Don't add one-off colours:
+ * use the gra-* tokens and the components in components/ui.
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-gra-blue: #00749b;
+  --color-gra-blue-dark: #0c323f;
+  --color-gra-sky: #00afe9;
+  --color-gra-green: #007231;
+  --color-gra-yellow: #f9bb12;
+  --color-gra-deep: #0c323f;
+  --color-gra-navy: #0c323f;
+  --color-gra-page: #eceded;
+  --color-gra-ink: #0c323f;
+  --color-gra-ink-body: #303d42;
+  --color-gra-ink-2: #3d5b65;
+  --color-gra-muted: #3d5b65;
+  --color-gra-hair: #d5d8d8;
+  --color-gra-wash: #eceded;
+  --color-gra-red: #b3261e;
+
+  --color-brand-50: #eceded;
+  --color-brand-100: #d5d8d8;
+  --color-brand-600: #007231;
+  --color-brand-700: #0c323f;
+  --color-brand-800: #0c323f;
+  --color-brand-900: #0c323f;
+
+  --font-sans: var(--font-outfit), "Outfit", Arial, system-ui, sans-serif;
+  --font-display: var(--font-outfit), "Outfit", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /*
+   * 820px. Below it the sidebar turns into horizontal rows (FR-NAV-8). In rem
+   * like Tailwind's own breakpoints, which it can't sort against pixels.
+   */
+  --breakpoint-shell: 51.25rem;
+}
+
+/*
+ * In the base layer, so a utility such as font-semibold can override it.
+ * Outside a layer, these rules beat every utility and titles stay at 700.
+ */
+@layer base {
+  body {
+    background: var(--color-gra-page);
+    color: var(--color-gra-ink);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  em,
+  i {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  button:not(:disabled),
+  a[href],
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* A visible focus style on everything interactive (brand guide §12). */
+  :where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-gra-blue);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border-[1.5px] border-transparent px-4 py-1.5 font-display text-sm font-normal transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gra-blue disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-gra-green text-white hover:bg-gra-navy;
+}
+@utility btn-secondary {
+  @apply btn border-gra-navy bg-transparent text-gra-navy hover:bg-gra-page;
+}
+@utility btn-danger {
+  @apply btn bg-rose-600 text-white hover:bg-rose-700;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-[4px] border border-gra-hair bg-white px-2.5 py-1.5 text-base text-gra-ink focus:border-gra-blue focus:ring-2 focus:ring-gra-blue/25 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500 sm:text-sm;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-gra-ink-2;
+  }
+  .table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-gra-hair px-2.5 py-2 text-[12px] font-bold tracking-wide whitespace-nowrap text-gra-ink uppercase;
+  }
+  .table td {
+    @apply border-b border-gra-hair px-2.5 py-2.5 align-top;
+  }
+  .table tbody tr:hover td {
+    background: var(--color-gra-wash);
+  }
+  a.link {
+    @apply font-medium text-gra-green underline underline-offset-2 hover:text-gra-navy;
+  }
+  .tricolor {
+    height: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--color-gra-green) 0 25%,
+      var(--color-gra-sky) 25% 50%,
+      var(--color-gra-yellow) 50% 75%,
+      var(--color-gra-page) 75% 100%
+    );
+  }
+}
+
+/* Phones: buttons and fields are at least 40px tall (§12). */
+@media (max-width: 767.98px) {
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .input {
+    min-height: 2.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
