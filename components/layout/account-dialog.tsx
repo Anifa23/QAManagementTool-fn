@@ -9,7 +9,7 @@ import { FormFooter } from "@/components/ui/form-footer";
 import { Notice } from "@/components/ui/notice";
 import { errorMessage } from "@/lib/api";
 import { leave } from "@/lib/leave";
-import { passwordSchema, type PasswordForm } from "@/lib/password-schema";
+import { NEW_PASSWORD_HINT, passwordSchema, type PasswordForm } from "@/lib/password-schema";
 import { userService } from "@/services/user-service";
 import type { User } from "@/types";
 
@@ -65,11 +65,7 @@ function ChangePassword({ email, onClose }: { email: string; onClose: () => void
           />
         )}
       </Field>
-      <Field
-        label="New password"
-        error={errors.newPassword?.message}
-        hint="At least 10 characters. A few words together are easy to remember."
-      >
+      <Field label="New password" error={errors.newPassword?.message} hint={NEW_PASSWORD_HINT}>
         {(field) => (
           <input
             {...field}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext } from "./safe-next";
+import { safeNext, withNext } from "./safe-next";
 
 describe("safeNext", () => {
   it("keeps a path on this site, with its query", () => {
@@ -22,4 +22,10 @@ describe("safeNext", () => {
     expect(safeNext(undefined)).toBeNull();
     expect(safeNext(["/a", "/b"])).toBeNull();
   });
+});
+
+it("withNext: remembers where the person was going, unless it is the home page", () => {
+  expect(withNext("/sign-up", "/")).toBe("/sign-up");
+  const link = withNext("/sign-up", "/p/123/bugs?dept=DESIGN");
+  expect(new URL(link, "http://x").searchParams.get("next")).toBe("/p/123/bugs?dept=DESIGN");
 });

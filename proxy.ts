@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { safeNext } from "@/lib/safe-next";
 
+/** The pages for people who are signed out. */
+const SIGNED_OUT_PAGES = ["/sign-in", "/sign-up"];
+
 /**
  * Picks which page to show. It isn't the security boundary: the API checks
  * the token on every request, so a page without a session has no data.
@@ -10,7 +13,7 @@ export const proxy = auth((request) => {
   const { pathname, search, searchParams } = request.nextUrl;
   const signedIn = Boolean(request.auth);
 
-  if (pathname === "/sign-in") {
+  if (SIGNED_OUT_PAGES.includes(pathname)) {
     if (!signedIn) return NextResponse.next();
     return NextResponse.redirect(new URL(safeNext(searchParams.get("next")) ?? "/", request.url));
   }

@@ -19,6 +19,9 @@ export default async function SignInPage(props: PageProps<"/sign-in">) {
         {query.passwordChanged && (
           <Notice tone="success">Your password is changed. Sign in with the new one.</Notice>
         )}
+        {query.accountCreated && (
+          <Notice tone="success">Your account is ready. Sign in to start.</Notice>
+        )}
         {query.error && (
           <Notice tone="error">
             Sign-in isn&apos;t set up correctly on this server. Tell the engineering lead.
