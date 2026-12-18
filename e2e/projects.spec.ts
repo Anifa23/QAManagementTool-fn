@@ -47,23 +47,27 @@ test("a new project can start with features, and where to fetch their requiremen
   await form.getByLabel("Feature 1", { exact: true }).fill("Opening hours");
   // Email comes first without asking. Add a Google Meet recording and Asana.
   await expect(form.getByLabel("Fetch from")).toHaveValue("EMAIL");
+  await form.getByLabel("Subject of the email").fill("Hours for the shop");
   await form.getByRole("button", { name: "Add another place" }).click();
   await form.getByRole("button", { name: "Add another place" }).click();
   const recording = form.getByRole("group", { name: "Place 2" });
   await recording.getByLabel("Fetch from").selectOption("Meeting recording");
+  await recording.getByLabel("Name of the meeting").fill("Kick-off");
   await recording.getByLabel("Link to the recording").fill(meet);
   const asana = form.getByRole("group", { name: "Place 3" });
   await asana.getByLabel("Fetch from").selectOption("Asana");
   await asana.getByLabel("Link to the Asana").fill("https://example.com");
   await form.getByRole("button", { name: "Create project" }).click();
   await expect(asana.getByText("Paste a link from Asana")).toBeVisible();
+  await expect(asana.getByLabel("Link to the Asana")).toBeFocused();
   await asana.getByLabel("Link to the Asana").fill("https://app.asana.com/0/1/2");
   await form.getByRole("button", { name: "Create project" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 
   await page.getByRole("link", { name: "Features 1 in total" }).click();
   await page.getByRole("link", { name: "Opening hours" }).click();
-  await expect(page.getByText("Project inbox (client-a@example.com)")).toBeVisible();
+  await expect(page.getByText("Hours for the shop")).toBeVisible();
+  await expect(page.getByText("In the mailbox of cedrick@growrwanda.com")).toBeVisible();
   await expect(page.getByRole("link", { name: meet })).toHaveAttribute("href", meet);
 
   // They can be changed later, on the feature.

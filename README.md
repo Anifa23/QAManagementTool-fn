@@ -22,15 +22,16 @@ cp .env.example .env.local
 pnpm dev                 # http://localhost:3000
 ```
 
-Sign in with an email the API's seed added, for example `anifa@growrwanda.com` (admin), and the `SEED_PASSWORD` in the API's `.env` (`second-look-dev` unless you changed it).
+Create your own account, or sign in with an email the API's seed added, for example `anifa@growrwanda.com` (admin), and the `SEED_PASSWORD` in the API's `.env` (`second-look-dev` unless you changed it).
 
-## Sign-in
+## Sign-up and sign-in
 
-1. People sign in with their email and password. The API checks them, and allows 10 tries per account every 15 minutes.
-2. The session is an httpOnly cookie. The browser swaps it at `/api/token` for a 15-minute API token, kept in memory only (`lib/session-token.ts`).
-3. The API checks the token and reads the person from its database on every request, so removing someone or changing their role takes effect straight away. A new password ends every session that person has open.
+1. Anyone with a company email can create an account at `/sign-up`, and joins as a member. The API decides which emails may join (`ALLOWED_EMAIL_DOMAIN` there). **It doesn't confirm yet that an address is really theirs**, so read "Sign-in and access" in its README before you put the app online.
+2. People sign in with their email and password. The API checks them, and allows 10 tries per account every 15 minutes.
+3. The session is an httpOnly cookie. The browser swaps it at `/api/token` for a 15-minute API token, kept in memory only (`lib/session-token.ts`).
+4. The API checks the token and reads the person from its database on every request, so removing someone or changing their role takes effect straight away. A new password ends every session that person has open.
 
-Someone who has no password yet, or has forgotten it, gets one from an admin: `pnpm user:password <email>` in the API repo. They change it themselves by clicking their name in the header.
+Someone who has forgotten their password gets a new one from an admin: `pnpm user:password <email>` in the API repo. They change it themselves by clicking their name in the header.
 
 `AUTH_SECRET` must be the same in both apps.
 
@@ -53,10 +54,10 @@ proxy.ts                   sends signed-out visitors to /sign-in
 app/
   layout.tsx               fonts and metadata
   globals.css              the GR OS brand layer (colours, buttons, inputs, tables, stripe)
-  (auth)/sign-in/          the sign-in page
+  (auth)/                  the sign-in and sign-up pages
   (workspace)/             pages inside the header-and-sidebar shell
     page.tsx               the project list
-    p/[projectId]/overview/            project details (the verdict comes in phase 3)
+    p/[projectId]/overview/            newest features and project details (the verdict comes in phase 3)
     p/[projectId]/features/            the board, and a page for each feature
     p/[projectId]/tests/               test cases, results and run history
     p/[projectId]/bugs/                bugs and their workflow
@@ -64,7 +65,7 @@ app/
   api/token/               swaps the session for an API token
 components/
   ui/                      brand components (Card, Notice, Badge, Dialog, Field…), plus DataTable and Loaded
-  auth/                    the sign-in form
+  auth/                    the sign-in and sign-up forms
   layout/                  Header, SidebarNav, UserMenu, AccountDialog, AccessGate, AppShell
   project/                 project list, selector, form and details
   feature/  test-case/  bug/   the tracking screens and their forms

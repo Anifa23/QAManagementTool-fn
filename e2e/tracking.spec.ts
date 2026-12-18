@@ -20,9 +20,11 @@ async function start(page: Page, mailbox: string, project: string) {
 async function addFeature(page: Page, title: string, criteria = "") {
   await openSection(page, "Features");
   await page.getByRole("button", { name: "New feature" }).click();
-  await dialog(page, "New feature").getByLabel("Title").fill(title);
-  await dialog(page, "New feature").getByLabel("Acceptance criteria").fill(criteria);
-  await dialog(page, "New feature").getByRole("button", { name: "Add feature" }).click();
+  const form = dialog(page, "New feature");
+  await form.getByLabel("Feature name").fill(title);
+  await form.getByLabel("Subject of the email").fill(`About ${title}`);
+  await form.getByLabel("Acceptance criteria").fill(criteria);
+  await form.getByRole("button", { name: "Add feature" }).click();
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 }
 
@@ -33,6 +35,46 @@ async function colleague(browser: Browser, mailbox: string, path: string) {
   await signIn(page, mailbox);
   return page;
 }
+
+test("a feature is added on the project's own page, and says which email it comes from", async ({
+  page,
+  browser,
+}) => {
+  await start(page, "habib", "Own page");
+  await expect(page.getByText("No features yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Add a feature" }).click();
+  const form = dialog(page, "New feature");
+  await form.getByLabel("Feature name").fill("Opening hours");
+
+  // Habib's own mailbox is the default. Which email it is has to be asked.
+  await expect(form.getByLabel("Mailbox")).toHaveValue("habib@growrwanda.com");
+  await form.getByRole("button", { name: "Add feature" }).click();
+  await expect(form.getByText("Enter the subject of the email")).toBeVisible();
+  await expect(form.getByLabel("Subject of the email")).toBeFocused();
+  await form.getByLabel("Subject of the email").fill("Re: Hours for the shop");
+  await form.getByRole("button", { name: "Add feature" }).click();
+  await expect(form).toHaveCount(0);
+
+  // It is on the same page straight away, and a colleague sees where to look.
+  await page.getByRole("link", { name: "F-1 Opening hours" }).click();
+  await expect(page.getByText("Re: Hours for the shop")).toBeVisible();
+  const anifa = await colleague(browser, "anifa", new URL(page.url()).pathname);
+  await expect(anifa.getByText("Re: Hours for the shop")).toBeVisible();
+  await expect(anifa.getByText("In the mailbox of habib@growrwanda.com")).toBeVisible();
+
+  // Anifa adds the call it was discussed in. The email stays in Habib's mailbox.
+  await anifa.getByRole("button", { name: "Edit feature" }).click();
+  const edit = dialog(anifa, "Edit F-1");
+  await expect(edit.getByLabel("Mailbox")).toHaveValue("habib@growrwanda.com");
+  await edit.getByRole("button", { name: "Add another place" }).click();
+  const place = edit.getByRole("group", { name: "Place 2" });
+  await expect(place.getByLabel("Mailbox")).toHaveValue("anifa@growrwanda.com");
+  await place.getByLabel("Fetch from").selectOption("Meeting recording");
+  await place.getByLabel("Name of the meeting").fill("Kick-off with Client A");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(anifa.getByText("Kick-off with Client A")).toBeVisible();
+  await expect(anifa.getByText("In the mailbox of habib@growrwanda.com")).toBeVisible();
+});
 
 test("§15 critical flow: a failed test becomes a bug that someone else verifies", async ({
   page,
@@ -181,11 +223,20 @@ for (const [size, viewport] of Object.entries({
     };
     await page.setViewportSize(viewport);
     await start(page, "queen", "Accessible");
+    await page.getByRole("button", { name: "Add a feature" }).click();
+    await dialog(page, "New feature").getByRole("button", { name: "Add feature" }).click();
+    await expect(page.getByText("Enter the subject of the email")).toBeVisible();
+    await check("feature-form");
+    await page.keyboard.press("Escape");
     await addFeature(page, "Customers can see opening hours before they order", "Closed at 21:00");
     await addFeature(page, "Averyveryverylongwordwithoutanyspacesthathastobreaksomewhere");
     await page.getByLabel("Status of F-2").selectOption("Done");
     await expect(page.getByRole("alert").filter({ hasText: "F-2" })).toBeVisible();
     await check("features");
+    await openSection(page, "Overview");
+    await expect(page.getByRole("link", { name: "F-2 Avery" })).toBeVisible();
+    await check("overview-with-features");
+    await page.getByRole("link", { name: "All features" }).click();
 
     await page.getByRole("link", { name: "Customers can see" }).click();
     await page.getByRole("button", { name: "Add a test case" }).click();

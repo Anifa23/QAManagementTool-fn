@@ -8,6 +8,11 @@ function hasControlChar(value: string): boolean {
   return false;
 }
 
+/** A link to another sign-in page that remembers where the person was going. */
+export function withNext(path: string, next: string): string {
+  return next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`;
+}
+
 /**
  * Returns `value` when it is a path on this site (e.g. `/p/123/bugs?dept=DESIGN`),
  * otherwise null. Use it on every `next` value before navigating to it.

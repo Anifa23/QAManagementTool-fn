@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithPassword } from "@/app/(auth)/sign-in/actions";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { withNext } from "@/lib/safe-next";
 
 export function SignInForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(signInWithPassword, { email: "", error: null });
@@ -39,8 +41,14 @@ export function SignInForm({ next }: { next: string }) {
       <button type="submit" className="btn-primary w-full" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <p className="text-center text-sm text-gra-ink-2">
+        New here?{" "}
+        <Link href={withNext("/sign-up", next)} className="link">
+          Create an account
+        </Link>
+      </p>
       <p className="text-center text-xs text-gra-ink-2">
-        Forgot your password, or don&apos;t have one yet? Ask an admin for a new one.
+        Forgot your password? Ask an admin for a new one.
       </p>
     </form>
   );

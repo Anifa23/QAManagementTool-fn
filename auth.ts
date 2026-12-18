@@ -1,7 +1,7 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { postToAuthApi } from "@/lib/auth-api";
 import type { SignInProblem } from "@/lib/sign-in-errors";
-import { API_ORIGIN } from "@/lib/site";
 
 declare module "next-auth" {
   interface User {
@@ -26,19 +26,8 @@ interface SignedIn {
 
 /** The API checks the password, limits the number of tries and logs the sign-in. */
 async function checkPassword(email: unknown, password: unknown): Promise<SignedIn> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_ORIGIN}/api/v1/auth/sign-in`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch (error) {
-    console.error("Sign-in: the API could not be reached.", error);
-    throw new SignInRefused("unavailable");
-  }
+  const res = await postToAuthApi("sign-in", { email, password });
+  if (!res) throw new SignInRefused("unavailable");
   if (res.ok) return (await res.json()) as SignedIn;
   if (res.status === 400 || res.status === 401) throw new SignInRefused("wrong");
   if (res.status === 429) throw new SignInRefused("too_many");
