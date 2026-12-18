@@ -107,7 +107,7 @@ function Details({ feature, board }: { feature: FeatureDetail; board: string }) 
           </div>
         </Card>
         <Card title="Where the requirements are">
-          <RequirementSourceList projectId={projectId} sources={feature.requirementSources} />
+          <RequirementSourceList sources={feature.requirementSources} />
         </Card>
         <Card
           title="Test cases"

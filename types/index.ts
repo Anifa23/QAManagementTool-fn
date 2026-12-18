@@ -82,7 +82,9 @@ export interface ItemRef {
 
 export interface RequirementSource {
   kind: RequirementSourceKind;
-  /** A link. For email, an address or Gmail label, or null for the project inbox. */
+  /** Which one it is: the subject of the email, or the name of the recorded meeting. */
+  subject: string | null;
+  /** Where it is: a link, or for email the address whose mailbox has it. */
   reference: string | null;
 }
 

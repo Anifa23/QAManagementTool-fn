@@ -88,7 +88,7 @@ it("the feature form turns lines into acceptance criteria", () => {
     acceptance: "Closed at 21:00\n\n  Open at 08:00 \n",
     status: "REQUESTED",
     priority: "MEDIUM",
-    requirementSources: [{ kind: "EMAIL", reference: "" }],
+    requirementSources: [{ kind: "EMAIL", subject: "Opening hours", reference: "" }],
     ownerId: "",
     openQuestion: "",
   });

@@ -26,7 +26,7 @@ const text = (max = 20_000) =>
 
 /** FR-FEA-3 */
 export const featureSchema = z.object({
-  title: title("Enter a title for the feature."),
+  title: title("Enter a name for the feature."),
   description: text(),
   /** One criterion per line. */
   acceptance: z.string(),

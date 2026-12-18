@@ -1,14 +1,19 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useMe } from "@/hooks/use-me";
 import { useSaveProject } from "@/hooks/use-projects";
 import type { Project } from "@/types";
 import { ProjectDialog } from "./project-dialog";
 
+vi.mock("@/hooks/use-me", () => ({ useMe: vi.fn() }));
 vi.mock("@/hooks/use-projects", () => ({ useSaveProject: vi.fn() }));
+
+const MY_EMAIL = "habib@growrwanda.com";
 
 describe("ProjectDialog", () => {
   const mutate = vi.fn();
   beforeEach(() => {
+    vi.mocked(useMe).mockReturnValue({ data: { email: MY_EMAIL } } as ReturnType<typeof useMe>);
     vi.mocked(useSaveProject).mockReturnValue({ mutate } as unknown as ReturnType<
       typeof useSaveProject
     >);
@@ -56,16 +61,20 @@ describe("ProjectDialog", () => {
     });
   });
 
-  it("adds features, each fetching its requirements from email unless changed", async () => {
+  it("adds features, each fetching its requirements from the person's email unless changed", async () => {
     render(<ProjectDialog open onClose={vi.fn()} />);
     type(/Project name/, "Ordering");
     type(/^Client/, "Client A");
     fireEvent.click(screen.getByRole("button", { name: "Add a feature" }));
     expect(screen.getByLabelText<HTMLSelectElement>("Fetch from").value).toBe("EMAIL");
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
-    expect(await screen.findByText("Enter a title for the feature, or remove it.")).toBeTruthy();
+    expect(await screen.findByText("Enter a name for the feature, or remove it.")).toBeTruthy();
 
     type(/^Feature 1$/, "Opening hours");
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    const subject = screen.getByLabelText("Subject of the email");
+    await waitFor(() => expect(document.activeElement).toBe(subject));
+    fireEvent.change(subject, { target: { value: "Hours for the shop" } });
     fireEvent.click(screen.getByRole("button", { name: "Add another place" }));
     const second = within(screen.getByRole("group", { name: "Place 2" }));
     fireEvent.change(second.getByLabelText("Fetch from"), { target: { value: "ASANA" } });
@@ -81,8 +90,8 @@ describe("ProjectDialog", () => {
       {
         title: "Opening hours",
         requirementSources: [
-          { kind: "EMAIL", reference: "" },
-          { kind: "ASANA", reference: link },
+          { kind: "EMAIL", subject: "Hours for the shop", reference: MY_EMAIL },
+          { kind: "ASANA", subject: "", reference: link },
         ],
       },
     ]);

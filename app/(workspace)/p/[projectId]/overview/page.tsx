@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LatestFeatures } from "@/components/feature/latest-features";
 import { ProjectDetails } from "@/components/project/project-details";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
@@ -15,6 +16,7 @@ export default async function OverviewPage(props: PageProps<"/p/[projectId]/over
     <>
       <PageTitle title={section.label} subtitle={section.summary} />
       <div className="space-y-6">
+        <LatestFeatures projectId={projectId} />
         <Card title="Ready to ship?">
           <Empty>
             The verdict needs features, tests and bugs to judge. It is built in phase{" "}

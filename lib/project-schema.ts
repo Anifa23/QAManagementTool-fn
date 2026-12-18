@@ -17,7 +17,7 @@ export const projectSchema = z.object({
         title: z
           .string()
           .trim()
-          .min(1, "Enter a title for the feature, or remove it.")
+          .min(1, "Enter a name for the feature, or remove it.")
           .max(200, "Use 200 characters or fewer."),
         requirementSources: requirementSourcesSchema,
       }),

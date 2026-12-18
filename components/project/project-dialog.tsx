@@ -1,16 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { RequirementSourcesField } from "@/components/feature/requirement-sources-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { FormFooter } from "@/components/ui/form-footer";
 import { Notice } from "@/components/ui/notice";
+import { useFocusFirstError } from "@/hooks/use-focus-first-error";
+import { useMe } from "@/hooks/use-me";
 import { useSaveProject } from "@/hooks/use-projects";
 import { errorMessage } from "@/lib/api";
 import { DEPARTMENTS, PROJECT_DEPARTMENTS, WORK_TYPES } from "@/lib/constants";
-import { defaultRequirementSources } from "@/lib/requirement-sources";
+import { newRequirementSource } from "@/lib/requirement-sources";
 import { projectSchema, type ProjectInput } from "@/lib/project-schema";
 import type { Department, Project } from "@/types";
 
@@ -54,12 +57,17 @@ function defaults(project: Project | undefined, department: Department): Project
 }
 
 function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogProps) {
+  const form = useRef<HTMLFormElement>(null);
   const save = useSaveProject(project?.id);
+  // The API fills in the person's own address if it isn't known here yet.
+  const myEmail = useMe().data?.email ?? "";
   const { register, handleSubmit, setValue, control, formState } = useForm<ProjectInput>({
     resolver: zodResolver(projectSchema),
+    shouldFocusError: false,
     defaultValues: defaults(project, department ?? PROJECT_DEPARTMENTS[0]),
   });
-  const { errors } = formState;
+  const { errors, submitCount } = formState;
+  useFocusFirstError(form, submitCount);
   const features = useFieldArray({ control, name: "features" });
 
   const onSubmit = handleSubmit((input) =>
@@ -72,7 +80,7 @@ function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogPro
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form ref={form} onSubmit={onSubmit} noValidate className="space-y-4">
       {save.isError && <Notice tone="error">{errorMessage(save.error)}</Notice>}
 
       <Field label="Project name" error={errors.name?.message}>
@@ -128,7 +136,7 @@ function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogPro
       <Field
         label="Project inbox (optional)"
         error={errors.inbox?.message}
-        hint="The client's email address or a Gmail label."
+        hint="The client's email address or a Gmail label. Your own address isn't needed here."
       >
         {(field) => (
           <input {...field} {...register("inbox")} className="input" autoComplete="off" />
@@ -145,7 +153,7 @@ function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogPro
           </h3>
           {features.fields.length === 0 && (
             <p className="text-sm text-gra-ink-2">
-              Add what the client asked for now, or later on the Features page.
+              Add what the client asked for now, or later inside the project.
             </p>
           )}
           {features.fields.map(({ id }, index) => (
@@ -171,10 +179,8 @@ function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogPro
                   <RequirementSourcesField
                     value={field.value}
                     onChange={field.onChange}
-                    errors={field.value.map(
-                      (_, i) =>
-                        errors.features?.[index]?.requirementSources?.[i]?.reference?.message,
-                    )}
+                    myEmail={myEmail}
+                    errors={errors.features?.[index]?.requirementSources}
                   />
                 )}
               />
@@ -192,7 +198,10 @@ function ProjectForm({ project, department, onClose, onSaved }: ProjectDialogPro
             className="btn-secondary"
             onClick={() =>
               // Focus goes to the new feature's title.
-              features.append({ title: "", requirementSources: defaultRequirementSources() })
+              features.append({
+                title: "",
+                requirementSources: [newRequirementSource("EMAIL", myEmail)],
+              })
             }
           >
             {features.fields.length ? "Add another feature" : "Add a feature"}

@@ -57,7 +57,7 @@ app/
   (auth)/                  the sign-in and sign-up pages
   (workspace)/             pages inside the header-and-sidebar shell
     page.tsx               the project list
-    p/[projectId]/overview/            project details (the verdict comes in phase 3)
+    p/[projectId]/overview/            newest features and project details (the verdict comes in phase 3)
     p/[projectId]/features/            the board, and a page for each feature
     p/[projectId]/tests/               test cases, results and run history
     p/[projectId]/bugs/                bugs and their workflow
